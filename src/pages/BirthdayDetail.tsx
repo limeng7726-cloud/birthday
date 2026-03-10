@@ -1,21 +1,61 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Calendar, Trash2, Edit, ArrowLeft } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useBirthdayStore } from '../store/birthdayStore';
 import { calculateDaysUntilBirthday, calculateAge, formatDate, formatBirthDate } from '../utils/date';
+import confetti from 'canvas-confetti';
 
 const BirthdayDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getBirthday, deleteBirthday } = useBirthdayStore();
   const birthday = id ? getBirthday(id) : undefined;
+  const confettiIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const daysUntil = birthday ? calculateDaysUntilBirthday(birthday.birthDate, birthday.calendarType) : -1;
+  const isToday = daysUntil === 0;
 
   useEffect(() => {
     if (!birthday && id) {
       navigate('/');
+      return;
     }
-  }, [birthday, id, navigate]);
+
+    if (isToday) {
+      // Trigger initial confetti
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+
+      // Set up periodic confetti
+      const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+      confettiIntervalRef.current = setInterval(() => {
+        const timeLeft = 15 * 1000; // Just a placeholder for animation logic
+        
+        confetti({
+          particleCount: 50,
+          startVelocity: 30,
+          spread: 360,
+          ticks: 60,
+          origin: {
+            x: Math.random(),
+            // since they fall down, start a bit higher than random
+            y: Math.random() - 0.2
+          }
+        });
+      }, 3000);
+    }
+
+    return () => {
+      if (confettiIntervalRef.current) {
+        clearInterval(confettiIntervalRef.current);
+      }
+    };
+  }, [birthday, id, navigate, isToday]);
 
   if (!birthday) return null;
 
@@ -28,10 +68,8 @@ const BirthdayDetail: React.FC = () => {
     }
   };
 
-  const daysUntil = calculateDaysUntilBirthday(birthday.birthDate, birthday.calendarType);
   const age = calculateAge(birthday.birthDate, birthday.calendarType);
   const nextAge = age + 1;
-  const isToday = daysUntil === 0;
 
   return (
     <Layout 
@@ -52,6 +90,18 @@ const BirthdayDetail: React.FC = () => {
             <div className="animate-bounce">
               <h2 className="text-4xl font-bold text-orange-500 mb-2">🎉 生日快乐！ 🎉</h2>
               <p className="text-gray-600">今天是 {birthday.name} 的生日</p>
+              <button 
+                onClick={() => {
+                  confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                  });
+                }}
+                className="mt-4 px-4 py-2 bg-orange-500 text-white rounded-full text-sm font-medium hover:bg-orange-600 active:scale-95 transition-all"
+              >
+                再次撒花 🎊
+              </button>
             </div>
           ) : (
             <div>
