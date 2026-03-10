@@ -19,7 +19,8 @@ const Layout: React.FC<LayoutProps> = ({ children, title, action }) => {
         </header>
 
         {/* Content */}
-        <main className="flex-1 p-4 overflow-y-auto">
+        {/* Added extra bottom padding (pb-24) to prevent content from being hidden by mobile browser bottom bars */}
+        <main className="flex-1 p-4 pb-24 overflow-y-auto">
           {children}
         </main>
       </div>
