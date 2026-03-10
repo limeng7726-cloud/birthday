@@ -43,8 +43,12 @@ const BirthdayCard: React.FC<BirthdayCardProps> = ({ birthday }) => {
 
       <div className="flex justify-between items-center">
         <div className="flex items-start gap-3">
-          <div className={`p-3 rounded-full ${isToday ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-500'}`}>
-            <Cake size={24} />
+          <div className={`p-3 rounded-full flex items-center justify-center ${isToday ? 'bg-orange-100' : 'bg-gray-100 text-gray-500'}`}>
+            {isToday ? (
+              <span className="text-2xl leading-none animate-bounce" role="img" aria-label="birthday cake">🎂</span>
+            ) : (
+              <Cake size={24} />
+            )}
           </div>
           <div>
             <h3 className="font-bold text-lg text-gray-800">{birthday.name}</h3>
